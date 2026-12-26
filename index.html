@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>AetherNote — Личное пространство</title>
+<style>
+@keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes pop { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: scale(1); } }
+
+body{font-family:'Segoe UI',sans-serif;background:#0f1115 center/cover no-repeat fixed;margin:0;display:flex;justify-content:center;align-items:center;min-height:100vh;color:#333;transition:background .25s ease}
+.box{background:#fff;padding:30px;border-radius:16px;box-shadow:0 12px 35px rgba(0,0,0,.45);width:90%;max-width:400px;text-align:center;animation:fade .22s ease-out}
+.launch-btn{background:#007bff;color:#fff;border:none;padding:18px 38px;font-size:20px;border-radius:14px;cursor:pointer;box-shadow:0 6px 24px rgba(0,123,255,.4);transition:transform .15s ease,background-color .15s ease;animation:pop .25s ease-out}
+.launch-btn:hover{background:#0056b3;transform:translateY(-2px)}
+
+input[type="text"],input[type="password"],input[type="email"]{width:100%;padding:12px;margin:8px 0;border:1px solid #ccc;border-radius:10px;box-sizing:border-box}
+input:focus{border-color:#007bff;outline:none}
+
+button,.att,.bg-pick{transition:transform .15s ease,opacity .15s ease}
+button:hover,.att:hover,.bg-pick:hover{transform:translateY(-1px);opacity:.92}
+button:active,.att:active,.bg-pick:active{transform:scale(.97)}
+
+.btn{width:100%;background:#007bff;color:#fff;border:none;padding:12px;border-radius:10px;font-size:16px;cursor:pointer;margin-top:10px;font-weight:600}
+.link{background:none;border:none;color:#007bff;cursor:pointer;font-size:14px;margin-top:10px;text-decoration:underline}
+.err{color:#d93025;font-size:14px;margin-top:8px}.ok{color:#188038;font-size:14px;margin-top:8px}
+
+#app{display:none;width:95%;max-width:850px;background:#fff;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.5);margin:20px 0;animation:fade .22s ease-out;overflow:hidden}
+#top-zone{background:#fff center/cover no-repeat;padding:25px;position:relative}
+#top-zone.has-bg::before{content:"";position:absolute;inset:0;background:rgba(255,255,255,.78);z-index:0}
+#top-zone > *{position:relative;z-index:1}
+
+#bottom-zone{background:#dfe4ec;padding:20px 25px;border-top:1px solid #cfd6e0}
+#bottom-zone:empty{display:none}
+.head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(0,0,0,.12);padding-bottom:15px;margin-bottom:15px;flex-wrap:wrap;gap:10px}
+.badge{background:#e7f1ff;color:#0056b3;padding:6px 14px;border-radius:20px;font-weight:700;font-size:14px}
+.fbtn{background:#ff9800;color:#fff;border:none;padding:8px 14px;border-radius:8px;cursor:pointer;font-size:14px;font-weight:700}
+.fbtn.act{background:#28a745}
+.bg-btn{background:#6f42c1;color:#fff;border:none;padding:8px 14px;border-radius:8px;cursor:pointer;font-size:14px;font-weight:700}
+.out{background:#ff4d4f;color:#fff;border:none;padding:8px 14px;border-radius:8px;cursor:pointer}
+
+textarea{width:100%;height:220px;border:1px solid rgba(0,0,0,.18);border-radius:12px;padding:15px;font-size:16px;box-sizing:border-box;resize:vertical;background:rgba(255,255,255,.9)}
+textarea:focus{border-color:#007bff;outline:none}
+
+.bar{margin-top:15px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.btns-left{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.att{background:#28a745;color:#fff;padding:10px 16px;border-radius:8px;cursor:pointer;font-size:14px;display:inline-block;font-weight:600}
+.save-btn{background:#007bff;color:#fff;border:none;padding:10px 16px;border-radius:8px;cursor:pointer;font-size:14px;font-weight:600}
+.clear-btn{background:#dc3545;color:#fff;border:none;padding:10px 16px;border-radius:8px;cursor:pointer;font-size:14px;font-weight:600}
+
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:15px}
+.card{border:1px solid #cbd2dc;border-radius:12px;padding:10px;background:#fff;display:flex;flex-direction:column;justify-content:space-between;animation:pop .2s ease-out}
+.card.folded{display:none}
+.card img,.card video{max-width:100%;border-radius:8px;max-height:180px;object-fit:cover;margin-bottom:8px}
+.info{font-size:13px;word-break:break-all;display:flex;justify-content:space-between;align-items:center;gap:5px}
+.del{background:#ffe6e6;border:none;color:#d93025;font-weight:700;cursor:pointer;font-size:15px;padding:5px 10px;border-radius:6px;flex-shrink:0}
+.expand-btn{width:100%;margin-top:15px;padding:11px;background:#fff;border:1px solid #bcc5d3;border-radius:10px;cursor:pointer;font-size:14px;font-weight:700;color:#333}
+
+.modal{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.6);display:flex;justify-content:center;align-items:center;z-index:999;animation:fade .15s ease-out}
+.modal-box{background:#fff;padding:25px;border-radius:16px;max-width:360px;width:90%;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.3);animation:pop .18s ease-out}
+.m-btns{display:flex;gap:10px;justify-content:center;margin-top:20px}
+.m-yes{background:#dc3545;color:#fff;border:none;padding:10px 20px;border-radius:8px;cursor:pointer;font-weight:700}
+.m-save{background:#007bff;color:#fff;border:none;padding:10px 20px;border-radius:8px;cursor:pointer;font-weight:700}
+.m-no{background:#e2e6ea;color:#333;border:none;padding:10px 20px;border-radius:8px;cursor:pointer}
+.bg-row{display:flex;justify-content:space-between;align-items:center;background:#f4f6f9;padding:10px 14px;border-radius:10px;margin:10px 0;font-size:14px;font-weight:600}
+.bg-pick{background:#6f42c1;color:#fff;padding:7px 12px;border-radius:7px;cursor:pointer;font-size:13px}
+.bg-rst{background:#6c757d;color:#fff;border:none;padding:7px 10px;border-radius:7px;cursor:pointer;font-size:13px;margin-left:5px}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div id="start"><button class="launch-btn" onclick="goAuth()">✦ Открыть AetherNote</button></div>
+<div id="auth" class="box hide">
+  <div id="f-login">
+    <h2>Вход</h2>
+    <input type="text" id="l-nick" placeholder="Ник">
+    <input type="password" id="l-pass" placeholder="Пароль">
+    <button class="btn" onclick="doLogin()">Войти</button>
+    <div id="l-msg" class="err"></div>
+    <button class="link" onclick="tab('reg')">Создать аккаунт</button><br>
+    <button class="link" onclick="tab('rec')">Забыли пароль?</button>
+  </div>
+  <div id="f-reg" class="hide">
+    <h2>Регистрация</h2>
+    <input type="text" id="r-nick" placeholder="Придумайте ник">
+    <input type="email" id="r-mail" placeholder="Почта для восстановления">
+    <input type="password" id="r-pass" placeholder="Пароль">
+    <button class="btn" onclick="doReg()">Зарегистрироваться</button>
+    <div id="r-msg" class="err"></div>
+    <button class="link" onclick="tab('login')">Назад ко входу</button>
+  </div>
+  <div id="f-rec" class="hide">
+    <h2>Сброс пароля</h2>
+    <input type="text" id="c-nick" placeholder="Ваш ник">
+    <input type="email" id="c-mail" placeholder="Привязанная почта">
+    <input type="password" id="c-pass" placeholder="Новый пароль">
+    <button class="btn" onclick="doRec()">Сменить пароль</button>
+    <div id="c-msg" class="err"></div>
+    <button class="link" onclick="tab('login')">Назад ко входу</button>
+  </div>
+</div>
+<div id="app">
+  <div id="top-zone">
+    <div class="head">
+      <div><h2 style="margin:0 0 6px;font-size:24px;background:linear-gradient(90deg,#007bff,#6f42c1);-webkit-background-clip:text;-webkit<span class="badge" id="u-name"></span></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="bg-btn" onclick="openModal('bg-modal')">🎨 Фоны</button>
+        <button class="fbtn" id="d-btn" onclick="pickDir()">📁 Выбрать папку на ПК</button>
+        <button class="out" onclick="doOut()">Выйти</button>
+      </div>
+    </div>
+    <textarea id="txt" placeholder="Пишите здесь..." oninput="autoSave()"></textarea>
+    <div class="bar">
+      <div class="btns-left">
+        <label class="att">📎 Прикрепить<input type="file" id="f-in" multiple style="display:none" onchange="addFiles(this.files)"></label>
+        <button class="save-btn" onclick="openModal('save-modal')">💾 Сохранить</button>
+        <button class="clear-btn" onclick="openModal('confirm-modal')">🗑️ Всё стереть</button>
+      </div>
+      <span id="stat" style="font-size:13px;color:#28a745;font-weight:700;background:rgba(255,255,255,.85);padding:4px 8px;border-radius:6px">✓ Сохранено</span>
+    </div>
+  </div>
+  <div id="bottom-zone" class="hide">
+    <div id="grid"></div>
+    <button id="toggle-grid" class="expand-btn hide" onclick="toggleFiles()"></button>
+  </div>
+</div>
+<div id="bg-modal" class="modal hide">
+  <div class="modal-box">
+    <h3 style="margin-top:0">Настройка фонов</h3>
+    <div class="bg-row">
+      <span>За блокнотом:</span>
+      <div>
+        <label class="bg-pick">Фото<input type="file" accept="image/*" style="display:none" onchange="setBg('outer',this.files[0])"></label>
+        <button class="bg-rst" onclick="resetBg('outer')" title="Сбросить">✖</button>
+      </div>
+    </div>
+    <div class="bg-row">
+      <span>Внутри (до фото):</span>
+      <div>
+        <label class="bg-pick">Фото<input type="file" accept="image/*" style="display:none" onchange="setBg('inner',this.files[0])"></label>
+        <button class="bg-rst" onclick="resetBg('inner')" title="Сбросить">✖</button>
+      </div>
+    </div>
+    <div class="m-btns"><button class="m-save" onclick="closeModal('bg-modal')">Готово</button></div>
+  </div>
+</div>
+<div id="confirm-modal" class="modal hide">
+  <div class="modal-box">
+    <h3 style="margin-top:0">Очистить блокнот?</h3>
+    <p style="font-size:14px;color:#666">Весь текст и прикреплённые файлы будут удалены навсегда.</p>
+    <div class="m-btns">
+      <button class="m-yes" onclick="confirmClear()">Да, стереть всё</button>
+      <button class="m-no" onclick="closeModal('confirm-modal')">Отмена</button>
+    </div>
+  </div>
+</div>
+<div id="save-modal" class="modal hide">
+  <div class="modal-box">
+    <h3 style="margin-top:0">Сохранить изменения?</h3>
+    <p style="font-size:14px;color:#666">Текст и все файлы будут обновлены в базе и в папке на ПК.</p>
+    <div class="m-btns">
+      <button class="m-save" onclick="confirmSave()">Да, сохранить</button>
+      <button class="m-no" onclick="closeModal('save-modal')">Отмена</button>
+    </div>
+  </div>
+</div>
+<script>
+let db, user = null, timer, dir = null, isExpanded = false;
+const req = indexedDB.open("NoteDB", 3);
+req.onupgradeneeded = e => {
+  db = e.target.result;
+  if (!db.objectStoreNames.contains("users")) db.createObjectStore("users", {keyPath: "nick"});
+  if (!db.objectStoreNames.contains("notes")) db.createObjectStore("notes", {keyPath: "nick"});
+  if (!db.objectStoreNames.contains("dirs")) db.createObjectStore("dirs", {keyPath: "nick"});
+  if (!db.objectStoreNames.contains("bgs")) db.createObjectStore("bgs", {keyPath: "nick"});
+  if (!db.objectStoreNames.contains("files")) db.createObjectStore("files", {keyPath: "id", autoIncrement: true}).createIndex("nick", "nick");
+};
+req.onsuccess = e => { db = e.target.result; const s = sessionStorage.getItem("u"); if (s) { user = s; openApp(); } };
+document.getElementById("grid").addEventListener("click", e => {
+  const btn = e.target.closest(".del");
+  if (btn) delFile(Number(btn.getAttribute("data-id")));
+});
+function refreshGridView() {
+  const cards = document.querySelectorAll("#grid .card");
+  const bz = document.getElementById("bottom-zone");
+  const tbtn = document.getElementById("toggle-grid");
+  bz.classList.toggle("hide", cards.length === 0);
+  cards.forEach((c, i) => c.classList.toggle("folded", !isExpanded && i >= 6));
+  if (cards.length > 6) {
+    tbtn.classList.remove("hide");
+    tbtn.innerText = isExpanded ? "🔼 Свернуть" : "🔽 Показать ещё (" + (cards.length - 6) + ")";
+  } else { tbtn.classList.add("hide"); isExpanded = false; }
+}
+function toggleFiles() { isExpanded = !isExpanded; refreshGridView(); }
+function applyBgUI(outerBlob, innerBlob) {
+  document.body.style.backgroundImage = outerBlob ? `url("${URL.createObjectURL(outerBlob)}")` : "none";
+  const tz = document.getElementById("top-zone");
+  if (innerBlob) { tz.style.backgroundImage = `url("${URL.createObjectURL(innerBlob)}")`; tz.classList.add("has-bg"); }
+  else { tz.style.backgroundImage = "none"; tz.classList.remove("has-bg"); }
+}
+function setBg(type, file) {
+  if (!file || !db || !user) return;
+  const st = db.transaction("bgs", "readwrite").objectStore("bgs");
+  st.get(user).onsuccess = e => { const rec = e.target.result || {nick: user, outer: null, inner: null}; rec[type] = file; st.put(rec); applyBgUI(rec.outer, rec.inner); };
+}
+function resetBg(type) {
+  if (!db || !user) return;
+  const st = db.transaction("bgs", "readwrite").objectStore("bgs");
+  st.get(user).onsuccess = e => { const rec = e.target.result || {nick: user, outer: null, inner: null}; rec[type] = null; st.put(rec); applyBgUI(rec.outer, rec.inner); };
+}
+async function ensurePerm(h) {
+  if (!h) return false;
+  try { if ((await h.queryPermission({mode: "readwrite"})) === "granted" || (await h.requestPermission({mode: "readwrite"})) === "granted") return true; } catch (e) {}
+  return false;
+}
+async function syncFullFolder(textVal) {
+  if (!dir || !user || !(await ensurePerm(dir))) return;
+  try {
+    const sub = await dir.getDirectoryHandle(user, {create: true});
+    const fh = await sub.getFileHandle("Заметки.txt", {create: true});
+    const w = await fh.createWritable(); await w.write(textVal); await w.close();
+    db.transaction("files").objectStore("files").index("nick").getAll(user).onsuccess = async e => {
+      const dbFiles = e.target.result, valid = new Set(["Заметки.txt", ...dbFiles.map(f => f.name)]);
+      for await (const entry of sub.values()) if (entry.kind === "file" && !valid.has(entry.name)) await sub.removeEntry(entry.name);
+      for (let f of dbFiles) { const h = await sub.getFileHandle(f.name, {create: true}); const fw = await h.createWritable(); await fw.write(f.blob); await fw.close(); }
+    };
+  } catch (e) {}
+}
+function updateDirUI() {
+  const b = document.getElementById("d-btn");
+  b.innerText = dir ? "📂 Папка: " + dir.name : "📁 Выбрать папку на ПК";
+  b.classList.toggle("act", !!dir);
+}
+async function pickDir() {
+  try {
+    dir = await window.showDirectoryPicker({mode: "readwrite"}); updateDirUI();
+    if (db && user) db.transaction("dirs", "readwrite").objectStore("dirs").put({nick: user, handle: dir});
+    const st = document.getElementById("stat"); st.style.color = "#ff9800"; st.innerText = "● Папка выбрана (нажмите «Сохранить»)";
+  } catch (e) {}
+}
+function goAuth() { document.getElementById("start").classList.add("hide"); document.getElementById("auth").classList.remove("hide"); }
+function tab(t) { ["login","reg","rec"].forEach(x => document.getElementById("f-"+x).classList.add("hide")); ["l-msg","r-msg","c-msg"].forEach(x => document.getElementById(x).innerText = ""); document.getElementById("f-"+t).classList.remove("hide"); }
+function doReg() {
+  const nick = document.getElementById("r-nick").value.trim(), mail = document.getElementById("r-mail").value.trim(), pass = document.getElementById("r-pass").value, msg = document.getElementById("r-msg");
+  if (!nick || !mail || !pass) return msg.innerText = "Заполните все поля!";
+  const st = db.transaction("users","readwrite").objectStore("users");
+  st.get(nick).onsuccess = e => { if (e.target.result) return msg.innerText = "Ник занят!"; st.add({nick, mail, pass}); user = nick; sessionStorage.setItem("u", nick); openApp(); };
+}
+function doLogin() {
+  const nick = document.getElementById("l-nick").value.trim(), pass = document.getElementById("l-pass").value, msg = document.getElementById("l-msg");
+  if (!nick || !pass) return msg.innerText = "Введите ник и пароль!";
+  db.transaction("users").objectStore("users").get(nick).onsuccess = e => {
+    const u = e.target.result;
+    if (u && u.pass === pass) { user = nick; sessionStorage.setItem("u", nick); openApp(); } else msg.innerText = "Неверный ник или пароль!";
+  };
+}
+function doRec() {
+  const nick = document.getElementById("c-nick").value.trim(), mail = document.getElementById("c-mail").value.trim(), pass = document.getElementById("c-pass").value, msg = document.getElementById("c-msg");
+  if (!nick || !mail || !pass) { msg.className="err"; return msg.innerText = "Заполните все поля!"; }
+  const st = db.transaction("users","readwrite").objectStore("users");
+  st.get(nick).onsuccess = e => {
+    const u = e.target.result;
+    if (u && u.mail.toLowerCase() === mail.toLowerCase()) { u.pass = pass; st.put(u); msg.className="ok"; msg.innerText = "Пароль изменен!"; setTimeout(() => tab("login"), 1200); }
+    else { msg.className="err"; msg.innerText = "Ник и почта не совпадают!"; }
+  };
+}
+function doOut() { user = null; dir = null; isExpanded = false; sessionStorage.removeItem("u"); applyBgUI(null, null); document.getElementById("app").style.display = "none"; document.getElementById("auth").classList.remove("hide"); tab("login"); }
+function openApp() {
+  document.getElementById("start").classList.add("hide"); document.getElementById("auth").classList.add("hide"); document.getElementById("app").style.display = "block";
+  document.getElementById("u-name").innerText = "👤 " + user; dir = null; updateDirUI(); isExpanded = false;
+  db.transaction("dirs").objectStore("dirs").get(user).onsuccess = e => { if (e.target.result?.handle) { dir = e.target.result.handle; updateDirUI(); } };
+  applyBgUI(null, null);
+  db.transaction("bgs").objectStore("bgs").get(user).onsuccess = e => { if (e.target.result) applyBgUI(e.target.result.outer, e.target.result.inner); };
+  db.transaction("notes").objectStore("notes").get(user).onsuccess = e => { document.getElementById("txt").value = e.target.result ? e.target.result.text : ""; };
+  const grid = document.getElementById("grid"); grid.innerHTML = ""; refreshGridView();
+  db.transaction("files").objectStore("files").index("nick").getAll(user).onsuccess = e => { e.target.result.forEach(f => drawFile(f.id, f.blob, f.name, f.type)); };
+}
+function markUnsaved() { const st = document.getElementById("stat"); st.style.color = "#ff9800"; st.innerText = "● Есть несохранённые изменения в папке"; }
+function autoSave() { markUnsaved(); clearTimeout(timer); timer = setTimeout(() => { if (db && user) db.transaction("notes","readwrite").objectStore("notes").put({nick: user, text: document.getElementById("txt").value}); }, 400); }
+function openModal(id) { document.getElementById(id).classList.remove("hide"); }
+function closeModal(id) { document.getElementById(id).classList.add("hide"); }
+async function confirmSave() {
+  const val = document.getElementById("txt").value; if (!db || !user) return;
+  db.transaction("notes","readwrite").objectStore("notes").put({nick: user, text: val}); await syncFullFolder(val);
+  const st = document.getElementById("stat"); st.style.color = "#28a745"; st.innerText = dir ? "✓ Папка на ПК обновлена" : "✓ Сохранено в базу"; closeModal("save-modal");
+}
+function confirmClear() {
+  document.getElementById("txt").value = ""; db.transaction("notes","readwrite").objectStore("notes").put({nick: user, text: ""});
+  const st = db.transaction("files","readwrite").objectStore("files");
+  st.index("nick").getAll(user).onsuccess = e => { e.target.result.forEach(f => st.delete(f.id)); document.getElementById("grid").innerHTML = ""; refreshGridView(); markUnsaved(); closeModal("confirm-modal"); };
+}
+function addFiles(files) {
+  const st = db.transaction("files","readwrite").objectStore("files");
+  for (let f of files) st.add({nick: user, name: f.name, type: f.type, blob: f}).onsuccess = e => drawFile(e.target.result, f, f.name, f.type);
+  markUnsaved(); document.getElementById("f-in").value = "";
+}
+function drawFile(id, blob, name, type) {
+  const url = URL.createObjectURL(blob), div = document.createElement("div"); div.className = "card"; div.id = "c-" + id;
+  let m = `<div style="padding:20px 0;text-align:center;font-size:32px">📄</div>`;
+  if (type.startsWith("image/")) m = `<img src="${url}">`; else if (type.startsWith("video/")) m = `<video src="${url}" controls></video>`; else if (type.startsWith("audio/")) m = `<audio src="${url}" controls></audio>`;
+  const info = document.createElement("div"); info.className = "info"; info.innerHTML = `<span>${name}</span>`;
+  const btn = document.createElement("button"); btn.type = "button"; btn.className = "del"; btn.innerText = "✖"; btn.setAttribute("data-id", id);
+  info.appendChild(btn); div.innerHTML = m; div.appendChild(info); document.getElementById("grid").appendChild(div); refreshGridView();
+}
+function delFile(id) { document.getElementById("c-" + id)?.remove(); if (db) db.transaction("files","readwrite").objectStore("files").delete(id); refreshGridView(); markUnsaved(); }
+</script>
+</body>
+</html>
